@@ -13,12 +13,19 @@ import { bodyStream, postToSandbox, SandboxError } from "../sandbox/client";
 import { VIDEO_TMP_FOLDER } from "./common";
 
 export const remoteVideoDownloader: VideoDownloader = {
-  download: async ({ jobId, url, runProxy, assetId, abortSignal }) => {
+  download: async ({
+    jobId,
+    url,
+    runProxy,
+    assetId,
+    domainCredentials,
+    abortSignal,
+  }) => {
     let response: Response;
     try {
       response = await postToSandbox(
         "download-video",
-        { jobId, url, runProxy },
+        { jobId, url, runProxy, domainCredentials },
         { signal: abortSignal },
       );
     } catch (e) {

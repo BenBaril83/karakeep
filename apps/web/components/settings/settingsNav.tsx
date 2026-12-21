@@ -3,6 +3,7 @@ import {
   ArrowDownUp,
   BarChart3,
   BookOpen,
+  Cookie,
   CreditCard,
   DatabaseBackup,
   HardDrive,
@@ -122,6 +123,11 @@ export function settingsNavGroups(t: TFunction): SectionNavGroup[] {
           name: t("settings.webhooks.webhooks"),
           icon: <Webhook className="size-4" />,
           path: "/settings/webhooks",
+        },
+        {
+          name: t("settings.domain_credentials.title"),
+          icon: <Cookie className="size-4" />,
+          path: "/settings/domain-credentials",
         },
         {
           name: t("settings.api_keys.api_keys"),

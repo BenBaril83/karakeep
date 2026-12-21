@@ -399,13 +399,14 @@ function stripCredentialsOnCrossOriginRedirect(
   headers: Headers,
   from: URL,
   to: URL,
+  extraOriginBoundHeaders: string[] = [],
 ): void {
   // Origin includes the scheme, so an https -> http downgrade on the same host
   // also counts as cross-origin.
   if (from.origin === to.origin) {
     return;
   }
-  for (const header of ORIGIN_BOUND_HEADERS) {
+  for (const header of [...ORIGIN_BOUND_HEADERS, ...extraOriginBoundHeaders]) {
     headers.delete(header);
   }
 }
@@ -439,6 +440,8 @@ function closeResponseBody(response: Response): void {
 export type FetchWithProxyOptions = Omit<
   RequestInit & {
     maxRedirects?: number;
+    /** Header names to also drop when a redirect leaves the origin. */
+    originBoundHeaders?: string[];
   },
   "agent"
 >;
@@ -446,6 +449,7 @@ export type FetchWithProxyOptions = Omit<
 interface PreparedFetchOptions {
   maxRedirects: number;
   baseHeaders: Headers;
+  originBoundHeaders: string[];
   method: string;
   body?: RequestInit["body"];
   baseOptions: RequestInit;
@@ -456,6 +460,7 @@ export function prepareFetchOptions(
 ): PreparedFetchOptions {
   const {
     maxRedirects = 5,
+    originBoundHeaders = [],
     headers: initHeaders,
     method: initMethod,
     body: initBody,
@@ -468,6 +473,7 @@ export function prepareFetchOptions(
   return {
     maxRedirects,
     baseHeaders: cloneHeaders(initHeaders),
+    originBoundHeaders,
     method: initMethod?.toUpperCase?.() ?? "GET",
     body: initBody,
     baseOptions,
@@ -507,6 +513,7 @@ export const fetchWithProxy = async (
   const {
     maxRedirects,
     baseHeaders,
+    originBoundHeaders,
     method: preparedMethod,
     body: preparedBody,
     baseOptions,
@@ -571,7 +578,12 @@ export const fetchWithProxy = async (
       baseHeaders.delete("content-length");
     }
 
-    stripCredentialsOnCrossOriginRedirect(baseHeaders, requestUrl, nextUrl);
+    stripCredentialsOnCrossOriginRedirect(
+      baseHeaders,
+      requestUrl,
+      nextUrl,
+      originBoundHeaders,
+    );
     currentUrl = nextUrl.toString();
     redirectsRemaining -= 1;
   }

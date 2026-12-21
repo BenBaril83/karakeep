@@ -788,6 +788,26 @@ export const webhooksTable = sqliteTable(
   (bl) => [index("webhooks_userId_idx").on(bl.userId)],
 );
 
+export const domainCredentialsTable = sqliteTable(
+  "domainCredentials",
+  {
+    id: text("id")
+      .notNull()
+      .primaryKey()
+      .$defaultFn(() => createId()),
+    createdAt: createdAtField(),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // A domain such as "tiktok.com". Also applies to its subdomains.
+    domain: text("domain").notNull(),
+    type: text("type", { enum: ["cookie", "header"] }).notNull(),
+    name: text("name").notNull(),
+    value: text("value").notNull(),
+  },
+  (dc) => [index("domainCredentials_userId_idx").on(dc.userId)],
+);
+
 export const rssFeedImportsTable = sqliteTable(
   "rssFeedImports",
   {
@@ -1143,6 +1163,7 @@ export const userRelations = relations(users, ({ many, one }) => ({
   tags: many(bookmarkTags),
   bookmarks: many(bookmarks),
   webhooks: many(webhooksTable),
+  domainCredentials: many(domainCredentialsTable),
   rules: many(ruleEngineRulesTable),
   chatSessions: many(chatSessions),
   invites: many(invites),
@@ -1290,6 +1311,16 @@ export const webhooksRelations = relations(webhooksTable, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+export const domainCredentialsRelations = relations(
+  domainCredentialsTable,
+  ({ one }) => ({
+    user: one(users, {
+      fields: [domainCredentialsTable.userId],
+      references: [users.id],
+    }),
+  }),
+);
 
 export const ruleEngineRulesRelations = relations(
   ruleEngineRulesTable,

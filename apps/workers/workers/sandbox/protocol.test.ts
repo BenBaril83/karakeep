@@ -129,6 +129,7 @@ describe("remote sandbox protocol", () => {
     url: "https://example.com/",
     runProxy: {},
     browserCrawlingEnabled: true,
+    domainCredentials: [],
   };
 
   function requestOf(

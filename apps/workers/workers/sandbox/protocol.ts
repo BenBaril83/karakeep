@@ -82,6 +82,13 @@ const zRunProxySchema = z
     noProxy: p.noProxy,
   }));
 
+const zDomainCredentialSchema = z.object({
+  domain: z.string(),
+  type: z.enum(["cookie", "header"]),
+  name: z.string(),
+  value: z.string(),
+});
+
 // The serializable part of the CrawlContext.
 const zCrawlContextSchema = z.object({
   jobId: z.string(),
@@ -90,6 +97,7 @@ const zCrawlContextSchema = z.object({
   url: z.string(),
   runProxy: zRunProxySchema,
   browserCrawlingEnabled: z.boolean(),
+  domainCredentials: z.array(zDomainCredentialSchema).default([]),
 });
 export type SerializedCrawlContext = z.infer<typeof zCrawlContextSchema>;
 
@@ -131,6 +139,7 @@ export const zDownloadVideoRequestSchema = z.object({
   jobId: z.string(),
   url: z.string(),
   runProxy: zRunProxySchema,
+  domainCredentials: z.array(zDomainCredentialSchema).default([]),
 });
 
 // For /read-image-text. "file" is the asset. Like "html", it's sent as is in
