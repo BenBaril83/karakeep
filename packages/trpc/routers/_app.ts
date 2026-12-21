@@ -5,6 +5,7 @@ import { assetsAppRouter } from "./assets";
 import { backupsAppRouter } from "./backups";
 import { bookmarksAppRouter } from "./bookmarks";
 import { configAppRouter } from "./config";
+import { domainCredentialsAppRouter } from "./domainCredentials";
 import { feedsAppRouter } from "./feeds";
 import { highlightsAppRouter } from "./highlights";
 import { importSessionsRouter } from "./importSessions";
@@ -32,6 +33,7 @@ export const appRouter = router({
   highlights: highlightsAppRouter,
   importSessions: importSessionsRouter,
   webhooks: webhooksAppRouter,
+  domainCredentials: domainCredentialsAppRouter,
   assets: assetsAppRouter,
   rules: rulesAppRouter,
   invites: invitesAppRouter,

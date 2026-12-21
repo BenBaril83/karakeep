@@ -82,7 +82,11 @@ import {
 import { getBookmarkDomain, selectRunProxies } from "../network";
 import { abortRace, raceWith } from "../utils";
 import { withWorkerEventLog, withWorkerTracing } from "../workerTracing";
-import { getBookmarkDetails, updateAsset } from "../workerUtils";
+import {
+  getBookmarkDetails,
+  getDomainCredentials,
+  updateAsset,
+} from "../workerUtils";
 import { getGlobalBrowser } from "./utils/browser";
 import {
   redactUrlCredentials,
@@ -303,6 +307,7 @@ async function runCrawler(
     runProxy,
     // null means the user has no explicit setting, which defaults to enabled.
     browserCrawlingEnabled: userData.browserCrawlingEnabled !== false,
+    domainCredentials: await getDomainCredentials(userId),
     log,
   };
 

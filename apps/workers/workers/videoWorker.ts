@@ -22,7 +22,11 @@ import type { VideoDownloader } from "./video/common";
 import { workerStatsCounter } from "../metrics";
 import { selectRunProxies } from "../network";
 import { withWorkerEventLog, withWorkerTracing } from "../workerTracing";
-import { getBookmarkDetails, updateAsset } from "../workerUtils";
+import {
+  getBookmarkDetails,
+  getDomainCredentials,
+  updateAsset,
+} from "../workerUtils";
 import { deleteVideoFile } from "./video/common";
 import { localVideoDownloader } from "./video/localVideoDownloader";
 import { remoteVideoDownloader } from "./video/remoteVideoDownloader";
@@ -99,6 +103,7 @@ async function runWorker(job: DequeuedJob<ZVideoRequest>) {
     url,
     runProxy: selectRunProxies(),
     assetId: videoAssetId,
+    domainCredentials: await getDomainCredentials(userId),
     abortSignal: job.abortSignal,
   });
   if (result.status === "skipped") {

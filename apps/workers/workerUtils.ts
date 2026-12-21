@@ -1,7 +1,13 @@
 import { eq } from "drizzle-orm";
 
 import { db, KarakeepDBTransaction } from "@karakeep/db";
-import { assets, AssetTypes, bookmarks } from "@karakeep/db/schema";
+import {
+  assets,
+  AssetTypes,
+  bookmarks,
+  domainCredentialsTable,
+} from "@karakeep/db/schema";
+import type { ResolvedDomainCredential } from "@karakeep/shared/types/domainCredentials";
 
 type DBAssetType = typeof assets.$inferInsert;
 export function updateAsset(
@@ -14,6 +20,21 @@ export function updateAsset(
   }
 
   txn.insert(assets).values(newAsset).run();
+}
+
+/** The user's per-domain cookies and headers. Filter by URL before sending. */
+export async function getDomainCredentials(
+  userId: string,
+): Promise<ResolvedDomainCredential[]> {
+  return await db
+    .select({
+      domain: domainCredentialsTable.domain,
+      type: domainCredentialsTable.type,
+      name: domainCredentialsTable.name,
+      value: domainCredentialsTable.value,
+    })
+    .from(domainCredentialsTable)
+    .where(eq(domainCredentialsTable.userId, userId));
 }
 
 export async function getBookmarkDetails(bookmarkId: string) {

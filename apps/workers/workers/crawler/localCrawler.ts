@@ -31,6 +31,10 @@ import {
 } from "@karakeep/shared-server";
 import serverConfig from "@karakeep/shared/config";
 import { tryCatch } from "@karakeep/shared/tryCatch";
+import {
+  credentialHeadersForUrl,
+  credentialsForUrl,
+} from "@karakeep/shared/utils/domainCredentials";
 
 import type {
   CrawlContext,
@@ -96,6 +100,22 @@ export const localCrawler: Crawler = {
   archivePage: (ctx, html, url, assetPath) =>
     archivePage(ctx, html, url, assetPath),
 };
+
+/**
+ * The headers and cookies the user saved for the URL's domain, as plain-HTTP
+ * request options. Custom headers are dropped on a redirect to another origin.
+ */
+function credentialFetchOptions(
+  ctx: CrawlContext,
+  url: string,
+  headers: Record<string, string> = {},
+) {
+  const credentialHeaders = credentialHeadersForUrl(ctx.domainCredentials, url);
+  return {
+    headers: { ...headers, ...credentialHeaders },
+    originBoundHeaders: Object.keys(credentialHeaders),
+  };
+}
 
 async function fetchPage(
   ctx: CrawlContext,
@@ -245,9 +265,13 @@ const getContentTypeAndMetadata = traced(
               probeAbort.signal,
             ]),
             size: PROBE_MAX_BODY_BYTES,
-            headers: serverConfig.crawler.preflightUserAgent
-              ? { "User-Agent": serverConfig.crawler.preflightUserAgent }
-              : undefined,
+            ...credentialFetchOptions(
+              ctx,
+              url,
+              serverConfig.crawler.preflightUserAgent
+                ? { "User-Agent": serverConfig.crawler.preflightUserAgent }
+                : {},
+            ),
           },
           runProxy,
         ),
@@ -405,6 +429,22 @@ export const crawlPage = traced(
       if (globalCookies.length > 0) {
         await context.addCookies(globalCookies);
         log.info(`Cookies successfully loaded into browser context`);
+      }
+      // The user's cookies are bound to their domain (and its subdomains), so
+      // the browser only sends them to matching hosts.
+      const userCookies = ctx.domainCredentials.filter(
+        (c) => c.type === "cookie",
+      );
+      if (userCookies.length > 0) {
+        await context.addCookies(
+          userCookies.map((c) => ({
+            name: c.name,
+            value: c.value,
+            domain: `.${c.domain}`,
+            path: "/",
+            secure: true,
+          })),
+        );
       }
 
       const setup = await setupPage(ctx, context, proxyConfig);
@@ -681,8 +721,21 @@ async function setupPage(
       }
     }
 
-    // Continue with other requests
-    await route.fallback();
+    // Continue with other requests. The user's headers are only added to
+    // requests to the domain they were saved for.
+    const userHeaders = credentialsForUrl(ctx.domainCredentials, requestUrl)
+      .filter((c) => c.type === "header")
+      .map((c) => [c.name.toLowerCase(), c.value] as const);
+    await route.fallback(
+      userHeaders.length > 0
+        ? {
+            headers: {
+              ...request.headers(),
+              ...Object.fromEntries(userHeaders),
+            },
+          }
+        : undefined,
+    );
   });
 
   // Install autoconsent AFTER the redirect guard and SSRF request router
@@ -879,6 +932,7 @@ const browserlessCrawlPage = traced(
       {
         signal: AbortSignal.any([AbortSignal.timeout(5000), abortSignal]),
         size: serverConfig.maxAssetSizeMb * 1024 * 1024,
+        ...credentialFetchOptions(ctx, url),
       },
       runProxy,
     );
@@ -904,6 +958,7 @@ async function fetchAsset(ctx: CrawlContext, url: string, fileType: string) {
     url,
     {
       signal: ctx.abortSignal,
+      ...credentialFetchOptions(ctx, url),
     },
     ctx.runProxy,
   );

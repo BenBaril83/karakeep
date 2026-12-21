@@ -153,6 +153,7 @@ async function main() {
             runProxy,
             // Force the full browser path.
             browserCrawlingEnabled: true,
+            domainCredentials: [],
             log: crawlLogger(jobId),
           },
           { forceStorePdf: values.pdf },

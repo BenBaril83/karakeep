@@ -10,6 +10,8 @@ import type { RunProxyConfig } from "../../network";
 import { getTracer, withSpan } from "@karakeep/shared-server";
 import logger from "@karakeep/shared/logger";
 
+import type { ResolvedDomainCredential } from "@karakeep/shared/types/domainCredentials";
+
 import type { ParseSubprocessOutput } from "../utils/html/parseHtmlSubprocessIpc";
 
 const tracer = getTracer("@karakeep/workers");
@@ -47,6 +49,11 @@ export interface CrawlContext {
    * are fetched over plain HTTP instead of with the browser.
    */
   browserCrawlingEnabled: boolean;
+  /**
+   * The user's per-domain cookies and headers. Only the ones whose domain
+   * matches a request's host may be sent with it.
+   */
+  domainCredentials: ResolvedDomainCredential[];
   log: CrawlLogger;
 }
 

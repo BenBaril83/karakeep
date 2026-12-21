@@ -71,6 +71,7 @@ const videoRequest = {
   jobId: "1",
   url: "https://example.com/video",
   runProxy: { httpProxy: undefined, httpsProxy: undefined, noProxy: undefined },
+  domainCredentials: [],
 };
 
 describe("the sandbox's error statuses", () => {
@@ -485,6 +486,7 @@ describe("/fetch-banner", () => {
     url: "https://example.com/",
     runProxy: videoRequest.runProxy,
     browserCrawlingEnabled: false,
+    domainCredentials: [],
     abortSignal: new AbortController().signal,
     log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
   } satisfies CrawlContext;

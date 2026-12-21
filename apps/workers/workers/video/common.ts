@@ -11,6 +11,7 @@ import path from "path";
 import type { RunProxyConfig } from "../../network";
 
 import logger from "@karakeep/shared/logger";
+import type { ResolvedDomainCredential } from "@karakeep/shared/types/domainCredentials";
 
 /** Where the videos are downloaded to before they're saved as assets. */
 export const VIDEO_TMP_FOLDER = path.join(os.tmpdir(), "video_downloads");
@@ -23,6 +24,8 @@ export interface VideoDownloadRequest {
   runProxy: RunProxyConfig;
   /** The downloaded file's name in VIDEO_TMP_FOLDER starts with it. */
   assetId: string;
+  /** The user's per-domain cookies and headers; only matching ones are sent. */
+  domainCredentials: ResolvedDomainCredential[];
   abortSignal: AbortSignal;
 }
 
